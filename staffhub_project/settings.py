@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,16 +28,10 @@ load_dotenv(BASE_DIR / '.env')
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-^k-wgrv3lcyy!)m=bvspnroi40gm6b4%4+1jp=(wu^w0h(ogeh')
 
-# Detect if running on PythonAnywhere
-ON_PYTHONANYWHERE = 'PYTHONANYWHERE_SITE' in os.environ
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = not ON_PYTHONANYWHERE
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-if ON_PYTHONANYWHERE:
-    ALLOWED_HOSTS = ['koodal.pythonanywhere.com']
-else:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,*.onrender.com').split(',')
 
 
 # Application definition
@@ -53,6 +48,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -84,32 +80,17 @@ WSGI_APPLICATION = 'staffhub_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if ON_PYTHONANYWHERE:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': 'koodal$staffhub_db',
-            'USER': 'koodal',
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': 'koodal.mysql.pythonanywhere-services.com',
-            'PORT': '3306',
-        }
-    }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': 'staffhub_db',
-            'USER': 'root',
-            'PASSWORD': 'Root@123',
-            'HOST': 'localhost',
-            'PORT': '3306',
-        }
-    }
-
-DATABASES['default']['OPTIONS'] = {
-    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
+DATABASES = {
+    'default': dj_database_url.config(
+        default='mysql://root:Root%40123@localhost:3306/staffhub_db',
+        conn_max_age=600
+    )
 }
+
+if DATABASES['default']['ENGINE'] == 'django.db.backends.mysql':
+    DATABASES['default']['OPTIONS'] = {
+        'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
+    }
 
 
 # Password validation
@@ -149,6 +130,16 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# WhiteNoise storage configuration for compressed & cached static files
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # Authentication Settings
 LOGIN_URL = 'login'
