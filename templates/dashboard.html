@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="animate-up">
+    <h1 style="font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">Welcome Back, Administrator</h1>
+    <p style="color: #64748b; margin-bottom: 2rem;">Here's what's happening in your institution today.</p>
+
+    <!-- Stats Grid -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-card" style="border-bottom: 4px solid var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">TOTAL STAFF</div>
+                    <div style="font-size:2rem; font-weight:800;">{{ total_staff }}</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(99, 102, 241, 0.1); color:var(--primary); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="border-bottom: 4px solid var(--secondary);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">TOTAL STUDENTS</div>
+                    <div style="font-size:2rem; font-weight:800;">{{ total_students }}</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(236, 72, 153, 0.1); color:var(--secondary); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="border-bottom: 4px solid var(--success);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">ACTIVE SESSIONS</div>
+                    <div style="font-size:2rem; font-weight:800;">1</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(16, 185, 129, 0.1); color:var(--success); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Lists -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1rem;"><i class="fas fa-users-cog"></i> Staff by Department
+            </h3>
+            <canvas id="deptChart" height="250"></canvas>
+        </div>
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1rem;"><i class="fas fa-user-graduate"></i> Students by Course
+            </h3>
+            <canvas id="studentChart" height="250"></canvas>
+        </div>
+    </div>
+
+    <!-- Lists -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;">Fast Actions</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <a href="{% url 'staff_add' %}" class="btn-primary"
+                    style="text-align:center; background:var(--primary); text-decoration:none;"><i
+                        class="fas fa-plus"></i> Add Staff</a>
+                <a href="{% url 'student_add' %}" class="btn-primary"
+                    style="text-align:center; background:var(--secondary); text-decoration:none;"><i
+                        class="fas fa-plus"></i> Add Student</a>
+                <a href="{% url 'report_center' %}" class="btn-primary"
+                    style="text-align:center; background:var(--dark); text-decoration:none;"><i
+                        class="fas fa-chart-pie"></i> Reports</a>
+                <a href="{% url 'system_settings' %}" class="btn-primary"
+                    style="text-align:center; background:var(--warning); text-decoration:none;"><i
+                        class="fas fa-cogs"></i> Settings</a>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;">Recent Announcements</h3>
+            <div class="announcements-list">
+                {% for ann in announcements %}
+                <div style="padding: 1rem; border-radius: 12px; background: rgba(0,0,0,0.02); margin-bottom: 1rem;">
+                    <div style="font-weight: 700; color: var(--primary);">{{ ann.title }}</div>
+                    <p style="font-size: 0.85rem; color:#64748b;">{{ ann.message|truncatewords:10 }}</p>
+                    <small style="color: #94a3b8;">{{ ann.created_at|timesince }} ago</small>
+                </div>
+                {% empty %}
+                <p>No announcements yet.</p>
+                {% endfor %}
+                <a href="{% url 'announcement_list' %}"
+                    style="display:block; text-align:center; margin-top:1rem; text-decoration:none; color:var(--primary); font-weight:600;">View
+                    All</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Dept Chart
+    const ctx = document.getElementById('deptChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for d in dept_counts %}'{{ d.department_ref__name }}', {% endfor %}],
+        datasets: [{
+            data: [{% for d in dept_counts %}{{ d.count }}, {% endfor %}],
+        backgroundColor: ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#ef4444'],
+        borderWidth: 0
+            }]
+        },
+        options: {
+        responsive: true,
+        plugins: { position: 'bottom' }
+    }
+    });
+
+    // Student Chart
+    const ctx2 = document.getElementById('studentChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: [{% for s in student_course_counts %}'{{ s.course_ref__name }}', {% endfor %}],
+        datasets: [{
+            label: 'Students',
+            data: [{% for s in student_course_counts %}{{ s.count }}, {% endfor %}],
+        backgroundColor: '#818cf8',
+        borderRadius: 5
+            }]
+        },
+        options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } }
+    }
+    });
+</script>
+{% endblock %}

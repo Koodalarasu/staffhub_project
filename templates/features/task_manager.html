@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2rem;">
+        <div>
+            <h1 style="font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-tasks"></i> Task Manager
+            </h1>
+            <p style="color: #64748b;">Organize your tasks and stay productive</p>
+        </div>
+        <button onclick="showAddTaskModal()" class="btn-primary"
+            style="padding: 0.8rem 1.5rem; border-radius: 12px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer;">
+            <i class="fas fa-plus"></i> Add New Task
+        </button>
+    </div>
+
+    <!-- Task Statistics -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-card" style="border-bottom: 4px solid var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">TOTAL TASKS</div>
+                    <div style="font-size:2rem; font-weight:800;">{{ total_tasks }}</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(99, 102, 241, 0.1); color:var(--primary); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-list"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="border-bottom: 4px solid var(--warning);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">PENDING</div>
+                    <div style="font-size:2rem; font-weight:800;">{{ pending_tasks }}</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(245, 158, 11, 0.1); color:var(--warning); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="border-bottom: 4px solid var(--success);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:#64748b; font-size:0.9rem; font-weight:600;">COMPLETED</div>
+                    <div style="font-size:2rem; font-weight:800;">{{ completed_tasks }}</div>
+                </div>
+                <div
+                    style="width:50px; height:50px; border-radius:12px; background:rgba(16, 185, 129, 0.1); color:var(--success); display:grid; place-items:center; font-size:1.5rem;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Filters -->
+    <div style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <button onclick="filterTasks('all')" class="filter-btn active" data-filter="all">
+            <i class="fas fa-list"></i> All Tasks
+        </button>
+        <button onclick="filterTasks('pending')" class="filter-btn" data-filter="pending">
+            <i class="fas fa-clock"></i> Pending
+        </button>
+        <button onclick="filterTasks('completed')" class="filter-btn" data-filter="completed">
+            <i class="fas fa-check"></i> Completed
+        </button>
+        <button onclick="filterTasks('high')" class="filter-btn" data-filter="high">
+            <i class="fas fa-exclamation-circle"></i> High Priority
+        </button>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-tasks"></i> My Tasks</h3>
+        <div id="tasksList">
+            {% for todo in my_todos %}
+            <div class="task-item {% if todo.is_completed %}task-completed{% endif %}"
+                data-status="{% if todo.is_completed %}completed{% else %}pending{% endif %}"
+                data-priority="{{ todo.priority|lower }}">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <a href="{% url 'todo_toggle' todo.pk %}" style="color: inherit; text-decoration: none;">
+                        <i class="fas {% if todo.is_completed %}fa-check-circle{% else %}fa-circle{% endif %}"
+                            style="font-size:1.5rem; color:{% if todo.is_completed %}var(--success){% else %}var(--primary){% endif %};"></i>
+                    </a>
+                    <div style="flex-grow:1;">
+                        <div class="task-title {% if todo.is_completed %}strikethrough{% endif %}"
+                            style="font-weight: 600; font-size: 1rem;">
+                            {{ todo.title }}
+                        </div>
+                        {% if todo.description %}
+                        <p style="color:#64748b; font-size: 0.85rem; margin-top: 5px;">{{ todo.description }}</p>
+                        {% endif %}
+                        <div style="display: flex; gap: 15px; margin-top: 8px;">
+                            <small style="color:#64748b;">
+                                <i class="fas fa-calendar"></i> Due: {{ todo.due_date }}
+                            </small>
+                            <span class="priority-badge priority-{{ todo.priority|lower }}">
+                                {{ todo.priority }}
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{% url 'todo_delete' todo.pk %}"
+                        style="color: var(--danger); font-size: 1.2rem; padding: 10px;"
+                        onclick="return confirm('Delete this task?')" title="Delete Task">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 3rem; color: #94a3b8;">
+                <i class="fas fa-tasks fa-4x" style="margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p style="font-size: 1.1rem;">No tasks yet. Add your first task to get started!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div id="addTaskModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div
+        style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; position: relative;">
+        <button onclick="closeAddTaskModal()"
+            style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b;">&times;</button>
+        <h3 style="margin-bottom: 20px;"><i class="fas fa-plus-circle"></i> Add New Task</h3>
+        <form action="{% url 'todo_add' %}" method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Task Title *</label>
+                <input type="text" name="title" required
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;"
+                    placeholder="Enter task title">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Description</label>
+                <textarea name="description" rows="3"
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;"
+                    placeholder="Add task description (optional)"></textarea>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Due Date *</label>
+                <input type="date" name="due_date" required
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Priority</label>
+                <select name="priority"
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+            <button type="submit"
+                style="width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; font-size: 1rem;">
+                <i class="fas fa-plus"></i> Add Task
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .task-item {
+        padding: 1.2rem;
+        background: rgba(0, 0, 0, 0.02);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--primary);
+        transition: all 0.3s ease;
+    }
+
+    .task-item:hover {
+        background: rgba(99, 102, 241, 0.05);
+        transform: translateX(5px);
+    }
+
+    .task-completed {
+        opacity: 0.6;
+        border-left-color: var(--success);
+    }
+
+    .task-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .strikethrough {
+        text-decoration: line-through;
+    }
+
+    .priority-badge {
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .priority-high {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+    }
+
+    .priority-medium {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+    }
+
+    .priority-low {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .filter-btn {
+        padding: 0.6rem 1.2rem;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        background: white;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .filter-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+</style>
+
+<script>
+    function showAddTaskModal() {
+        document.getElementById('addTaskModal').style.display = 'flex';
+    }
+
+    function closeAddTaskModal() {
+        document.getElementById('addTaskModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('addTaskModal')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeAddTaskModal();
+        }
+    });
+
+    function filterTasks(filter) {
+        const tasks = document.querySelectorAll('.task-item');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        // Update active button
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-filter') === filter) {
+                btn.classList.add('active');
+            }
+        });
+
+        // Filter tasks
+        tasks.forEach(task => {
+            if (filter === 'all') {
+                task.style.display = '';
+            } else if (filter === 'pending' || filter === 'completed') {
+                if (task.getAttribute('data-status') === filter) {
+                    task.style.display = '';
+                } else {
+                    task.style.display = 'none';
+                }
+            } else if (filter === 'high') {
+                if (task.getAttribute('data-priority') === 'high') {
+                    task.style.display = '';
+                } else {
+                    task.style.display = 'none';
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

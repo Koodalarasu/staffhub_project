@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2rem;">
+        <div>
+            <h1 style="font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-calendar-alt"></i> My Calendar
+            </h1>
+            <p style="color: #64748b;">Schedule, Assignments, and Events</p>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size: 1.2rem; font-weight:700;">{{ today|date:"F Y" }}</div>
+        </div>
+    </div>
+
+    <!-- Calendar Container -->
+    <div class="glass-card" style="padding:0; overflow:hidden;">
+        <!-- Days Header -->
+        <div
+            style="display:grid; grid-template-columns: repeat(7, 1fr); background:rgba(99, 102, 241, 0.1); border-bottom:1px solid rgba(0,0,0,0.05);">
+            <div class="cal-header">Sun</div>
+            <div class="cal-header">Mon</div>
+            <div class="cal-header">Tue</div>
+            <div class="cal-header">Wed</div>
+            <div class="cal-header">Thu</div>
+            <div class="cal-header">Fri</div>
+            <div class="cal-header">Sat</div>
+        </div>
+
+        <!-- Days Grid (Simulated for visualization) -->
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); background: white;">
+            <!-- Simulating a month view starting on a Tuesday -->
+            <div class="cal-day empty"></div>
+            <div class="cal-day empty"></div>
+
+            {% for i in "123456789012345678901234567890"|make_list %}
+            <div class="cal-day">
+                <div class="cal-date">{{ forloop.counter }}</div>
+
+                <!-- Simulated Events based on Timetable -->
+                {% if forloop.counter == 5 or forloop.counter == 12 or forloop.counter == 19 or forloop.counter == 26 %}
+                <div class="cal-event event-exam">Weekly Test</div>
+                {% endif %}
+
+                {% if forloop.counter == 15 %}
+                <div class="cal-event event-holiday">Public Holiday</div>
+                {% endif %}
+
+                <!-- Assignments -->
+                {% for a in assignments %}
+                {% if a.due_date.day == forloop.counter %}
+                <div class="cal-event event-assignment" title="{{ a.title }}">{{ a.title|truncatechars:10 }}</div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .cal-header {
+        padding: 1rem;
+        text-align: center;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .cal-day {
+        min-height: 120px;
+        padding: 10px;
+        border-right: 1px solid rgba(0, 0, 0, 0.05);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .cal-day:hover {
+        background: rgba(0, 0, 0, 0.01);
+    }
+
+    .cal-date {
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 5px;
+    }
+
+    .cal-event {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+        border-radius: 4px;
+        margin-bottom: 3px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    .event-exam {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border-left: 2px solid var(--danger);
+    }
+
+    .event-holiday {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+        border-left: 2px solid var(--success);
+    }
+
+    .event-assignment {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        border-left: 2px solid var(--primary);
+    }
+</style>
+{% endblock %}

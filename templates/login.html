@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | STAFF HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #6366f1, #0f172a);
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            color: white;
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, white, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 1rem 1.5rem;
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .btn-primary {
+            width: 100%;
+            justify-content: center;
+            padding: 1rem;
+            font-size: 1rem;
+            margin-top: 1rem;
+            background: white;
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background: #e2e8f0;
+        }
+
+        .link {
+            color: #818cf8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-card animate-up">
+        <div class="brand">STAFF HUB</div>
+        <p class="subtitle">Secure Academic Management Portal</p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div
+            style="padding:10px; border-radius:12px; background:rgba(239, 68, 68, 0.1); color:#ef4444; margin-bottom:1.5rem; font-size:0.8rem;">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="text-align:left; margin-bottom:1rem;">
+                <label
+                    style="font-size:0.75rem; font-weight:800; color:#94a3b8; margin-bottom:8px; display:block; text-transform:uppercase;">Credential
+                    Access</label>
+                <input type="text" name="username" class="form-control" placeholder="Identity (Username/Email)" required
+                    style="margin-bottom:10px;">
+                <input type="password" name="password" class="form-control" placeholder="Secret Key (Password)"
+                    required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                AUTHENTICATE <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div
+            style="margin-top:2.5rem; display:flex; justify-content:space-between; align-items:center; padding-top:1.5rem; border-top:1px solid rgba(255,255,255,0.05);">
+            <div style="text-align:left;">
+                <div style="color:#64748b; font-size:0.75rem; margin-bottom:3px;">New Student?</div>
+                <a href="{% url 'student_signup' %}" class="link">Enroll Now</a>
+            </div>
+            <div style="text-align:right;">
+                <div style="color:#64748b; font-size:0.75rem; margin-bottom:3px;">Joining Staff?</div>
+                <a href="{% url 'staff_signup' %}" class="link">Apply Here</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

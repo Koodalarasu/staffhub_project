@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-gradient"><i class="fas fa-sticky-note me-2"></i>Personal Notes</h2>
+        <a href="{% url 'personal_note_create' %}" class="btn btn-primary glass-btn">
+            <i class="fas fa-plus me-2"></i>Add Note
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for note in notes %}
+        <div class="col-md-4">
+            <div class="card glass-card h-100 animate-up">
+                <div class="card-body">
+                    <h5 class="fw-bold">{{ note.title }}</h5>
+                    <p class="text-secondary small">{{ note.created_at|date:"M d, Y" }}</p>
+                    <p class="card-text">{{ note.content|linebreaks }}</p>
+
+                    <div class="mt-3 pt-3 border-top d-flex gap-2">
+                        <a href="{% url 'personal_note_edit' note.pk %}"
+                            class="btn btn-sm btn-outline-primary rounded-pill">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'personal_note_delete' note.pk %}"
+                            class="btn btn-sm btn-outline-danger rounded-pill"
+                            onclick="return confirm('Delete this note?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="glass-card p-5">
+                <i class="far fa-sticky-note fa-4x text-muted mb-3"></i>
+                <p class="lead">Your notes are empty. Start capturing your thoughts!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+
+    .glass-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        color: white;
+        font-weight: 600;
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}

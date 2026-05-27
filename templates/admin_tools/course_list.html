@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block header %}Academic Course Catalog{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:grid; grid-template-columns: 1fr 2.5fr; gap: 2rem;">
+        <!-- Add Form -->
+        <div class="glass-card">
+            <h3>Add New Course</h3>
+            <form method="POST" style="margin-top: 1.5rem;">
+                {% csrf_token %}
+                <div style="margin-bottom:1.2rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">COURSE
+                        CODE</label>
+                    {{ form.code }}
+                </div>
+                <div style="margin-bottom:1.2rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">COURSE
+                        NAME</label>
+                    {{ form.name }}
+                </div>
+                <div style="margin-bottom:1.2rem;">
+                    <label
+                        style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">DEPARTMENT</label>
+                    {{ form.department }}
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label
+                        style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">DESCRIPTION</label>
+                    {{ form.description }}
+                </div>
+                <button type="submit" class="glass-card"
+                    style="width:100%; background:var(--secondary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-plus"></i> REGISTER COURSE
+                </button>
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="glass-card">
+            <h3>Active Courses</h3>
+            <div style="margin-top: 1.5rem;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr
+                            style="text-align:left; color:#94a3b8; font-size:0.8rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <th style="padding: 10px;">CODE</th>
+                            <th style="padding: 10px;">NAME</th>
+                            <th style="padding: 10px;">DEPARTMENT</th>
+                            <th style="padding: 10px;">STUDENTS</th>
+                            <th style="padding: 10px;">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.02); transition:var(--transition);"
+                            onmouseover="this.style.background='rgba(0,0,0,0.01)'"
+                            onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px;"><span
+                                    style="background:rgba(236,72,153,0.1); color:var(--secondary); padding:4px 8px; border-radius:6px; font-weight:800; font-size:0.75rem;">{{
+                                    course.code }}</span></td>
+                            <td style="padding: 15px; font-weight:600;">{{ course.name }}</td>
+                            <td style="padding: 15px; color:#64748b;">{{ course.department.name }}</td>
+                            <td style="padding: 15px;">{{ course.student_set.count }}</td>
+                            <td style="padding: 15px;">
+                                <a href="{% url 'course_delete' course.pk %}"
+                                    onclick="return confirm('Delete this course?')" style="color:var(--danger);">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

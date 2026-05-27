@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block header %}Delete Confirmation{% endblock %}
+
+{% block content %}
+<div class="form-container" style="text-align: center;">
+    <h3>Are you sure you want to delete {{ staff.name }}?</h3>
+    <p style="color: var(--text-light); margin-bottom: 20px;">This action cannot be undone.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button type="submit" class="btn-submit"
+                style="background-color: var(--danger); width: auto; padding: 10px 30px;">Yes, Delete</button>
+            <a href="{% url 'staff_list' %}"
+                style="padding: 10px 30px; background: #eee; color: #333; text-decoration: none; border-radius: 8px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

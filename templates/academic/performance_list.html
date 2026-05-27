@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block header %}Performance Management{% endblock %}
+
+{% block content %}
+<div class="row" style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h2 class="section-title">Record List</h2>
+    </div>
+    {% if is_admin %}
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'performance_add_staff' %}" class="btn-primary" style="text-decoration: none;">Add Staff
+            Perf</a>
+        <a href="{% url 'performance_add_student' %}" class="btn-primary"
+            style="background: var(--secondary-color); text-decoration: none;">Add Student Perf</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if is_admin %}
+<div class="card" style="margin-bottom: 30px;">
+    <h3>Staff Performance</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Staff Name</th>
+                    <th>Month</th>
+                    <th>Rating</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in staff_perf %}
+                <tr>
+                    <td>{{ perf.staff.name }}</td>
+                    <td>{{ perf.month|date:"F Y" }}</td>
+                    <td><span class="status-badge" style="background: #e3f2fd; color: #1976d2;">{{ perf.rating
+                            }}/10</span></td>
+                    <td>{{ perf.feedback|truncatechars:50 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No staff performance records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Student Performance</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Exam</th>
+                    <th>Marks</th>
+                    <th>GPA</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in student_perf %}
+                <tr>
+                    <td>{{ perf.student.name }}</td>
+                    <td>{{ perf.exam_name }}</td>
+                    <td>{{ perf.marks }}</td>
+                    <td>{{ perf.gpa }}</td>
+                    <td>{{ perf.remarks|truncatechars:50 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No student performance records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if is_staff %}
+<div class="card">
+    <h3>My Performance History</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Rating</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in my_perf %}
+                <tr>
+                    <td>{{ perf.month|date:"F Y" }}</td>
+                    <td><span class="status-badge" style="background: #e3f2fd; color: #1976d2;">{{ perf.rating
+                            }}/10</span></td>
+                    <td>{{ perf.feedback }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">No records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if is_student %}
+<div class="card">
+    <h3>My Academic Records</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Exam Name</th>
+                    <th>Marks</th>
+                    <th>GPA</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in my_perf %}
+                <tr>
+                    <td>{{ perf.exam_name }}</td>
+                    <td>{{ perf.marks }}</td>
+                    <td>{{ perf.gpa }}</td>
+                    <td>{{ perf.remarks }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

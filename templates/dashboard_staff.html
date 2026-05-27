@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2rem;">
+        <div>
+            <h1 style="font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">Hello, Prof. {{ staff.name }}</h1>
+            <p style="color: #64748b;">Department: {{ staff.department_ref.name }} | Role: {{ staff.role }}</p>
+        </div>
+        <div class="glass-card" style="padding: 10px 20px; font-size: 0.9rem; font-weight: 600;">
+            <i class="fas fa-calendar" style="color:var(--primary); margin-right:8px;"></i> {% now "F d, Y" %}
+        </div>
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+        <div class="glass-card" style="display: flex; gap: 20px; align-items: center;">
+            <div
+                style="width:60px; height:60px; border-radius:50%; background:rgba(16, 185, 129, 0.1); color:var(--success); display:grid; place-items:center; font-size:1.5rem;">
+                <i class="fas fa-id-card"></i>
+            </div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--success);">PRESENT</div>
+                <div style="color:#64748b; font-size:0.8rem;">TODAY'S ATTENDANCE</div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; gap: 20px; align-items: center;">
+            <div
+                style="width:60px; height:60px; border-radius:50%; background:rgba(99, 102, 241, 0.1); color:var(--primary); display:grid; place-items:center; font-size:1.5rem;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">08:45 AM</div>
+                <div style="color:#64748b; font-size:0.8rem;">LAST CHECK-IN</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-list-check" style="margin-right:10px;"></i> My Pending
+                Tasks</h3>
+            {% for task in my_tasks %}
+            <div
+                style="padding: 1rem; background: rgba(0,0,0,0.02); border-radius: 12px; margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-weight:700;">{{ task.title }}</div>
+                    <small style="color:#ef4444;"><i class="fas fa-hourglass-half"></i> Due: {{ task.due_date }}</small>
+                </div>
+                <a href="{% url 'update_task_status' task.pk %}"
+                    style="text-decoration:none; padding: 5px 12px; border-radius:8px; background:var(--primary); color:white; font-size:0.8rem; cursor:pointer;">Done</a>
+            </div>
+            {% empty %}
+            <p style="color:#94a3b8;">No pending tasks. Great job!</p>
+            {% endfor %}
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-bullhorn" style="margin-right:10px;"></i> Recent
+                Announcements</h3>
+            {% for ann in announcements %}
+            <div
+                style="padding: 1rem; border-left: 4px solid var(--secondary); background: rgba(0,0,0,0.02); border-radius: 0 12px 12px 0; margin-bottom: 1rem;">
+                <div style="font-weight: 700;">{{ ann.title }}</div>
+                <p style="font-size: 0.85rem; color:#64748b;">{{ ann.message|truncatechars:80 }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

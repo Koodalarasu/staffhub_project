@@ -1,0 +1,5 @@
+django>=5.1.5
+mysqlclient
+openpyxl
+xhtml2pdf
+python-dotenv

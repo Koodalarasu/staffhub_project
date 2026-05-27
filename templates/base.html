@@ -1,0 +1,547 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}STAFF HUB | Management Portal{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.7);
+            --sidebar-width: 280px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme='dark'] {
+            --light: #0f172a;
+            --dark: #f8fafc;
+            --glass: rgba(15, 23, 42, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+            flex-grow: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0;
+            padding-right: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Custom Scrollbar */
+        .nav-links::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .nav-links::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .nav-links::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+        }
+
+        .nav-links::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+
+        .nav-header {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            margin: 1.5rem 0 0.5rem 0.5rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.8rem 1rem;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-link i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 2rem;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .icon-btn {
+            position: relative;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--glass);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            color: inherit;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .icon-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.6rem;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 2px solid var(--light);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 5px 5px 15px;
+            background: var(--glass);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .animate-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 0;
+                padding: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="brand">
+                <i class="fas fa-rocket"></i> STAFF HUB
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a href="{% url 'dashboard' %}"
+                        class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <i class="fas fa-grid-2"></i> Dashboard
+                    </a>
+                </li>
+
+                {% if request.user.is_superuser %}
+                <li class="nav-header">Administration</li>
+                <li class="nav-item">
+                    <a href="{% url 'dep_list' %}" class="nav-link"><i class="fas fa-building"></i> Departments</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'course_list' %}" class="nav-link"><i class="fas fa-book"></i> Course Catalog</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'staff_list' %}" class="nav-link"><i class="fas fa-user-tie"></i> Staff
+                        Directory</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'student_list' %}" class="nav-link"><i class="fas fa-users"></i> Student
+                        Database</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'session_list' %}" class="nav-link"><i class="fas fa-calendar-alt"></i> Academic
+                        Sessions</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'timetable_manage' %}" class="nav-link"><i class="fas fa-table"></i> Timetable
+                        Manager</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'report_center' %}" class="nav-link"><i class="fas fa-chart-pie"></i> Analytics &
+                        Reports</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'audit_log_list' %}" class="nav-link"><i class="fas fa-shield-halved"></i> Audit
+                        Logs</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'feedback_list' %}" class="nav-link"><i class="fas fa-comments"></i> User
+                        Feedback</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'system_settings' %}" class="nav-link"><i class="fas fa-cogs"></i> System
+                        Settings</a>
+                </li>
+                {% endif %}
+
+                <li class="nav-header">Academic</li>
+                <li class="nav-item">
+                    <a href="{% url 'attendance_dashboard' %}" class="nav-link"><i class="fas fa-calendar-check"></i>
+                        Attendance</a>
+                </li>
+                {% if request.user.staff %}
+                <li class="nav-item">
+                    <a href="{% url 'assignment_manage' %}" class="nav-link"><i class="fas fa-paper-plane"></i> Manage
+                        Assignments</a>
+                </li>
+                {% endif %}
+                {% if request.user.student %}
+                <li class="nav-item">
+                    <a href="{% url 'student_assignments' %}" class="nav-link"><i class="fas fa-file-pen"></i> My
+                        Assignments</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'performance_list' %}" class="nav-link"><i class="fas fa-medal"></i> My Academic
+                        Records</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'study_planner' %}" class="nav-link"><i class="fas fa-book-open"></i> Study
+                        Planner</a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a href="{% url 'timetable_view' %}" class="nav-link"><i class="fas fa-clock"></i> My Timetable</a>
+                </li>
+                {% if request.user.staff %}
+                <li class="nav-item">
+                    <a href="{% url 'performance_list' %}" class="nav-link"><i class="fas fa-chart-line"></i>
+                        Performance
+                        Records</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'staff_self_review' %}" class="nav-link"><i class="fas fa-clipboard-check"></i> Self
+                        Review</a>
+                </li>
+                {% endif %}
+
+                <li class="nav-header">Communication</li>
+                <li class="nav-item">
+                    <a href="{% url 'message_center' %}" class="nav-link"><i class="fas fa-comment-dots"></i> Message
+                        Center</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'leave_center' %}" class="nav-link"><i class="fas fa-calendar-minus"></i> Leave
+                        Portal</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'submit_feedback' %}" class="nav-link"><i class="fas fa-comment-dots"></i> Submit
+                        Feedback</a>
+                </li>
+
+                <li class="nav-header">Personal</li>
+                {% if request.user.staff %}
+                <li class="nav-item">
+                    <a href="{% url 'staff_tasks' %}" class="nav-link"><i class="fas fa-list-check"></i> My Assigned
+                        Tasks</a>
+                </li>
+                {% endif %}
+                {% if request.user.student %}
+                <li class="nav-item">
+                    <a href="{% url 'task_manager' %}" class="nav-link"><i class="fas fa-tasks"></i> Task Manager</a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a href="{% url 'note_list' %}" class="nav-link"><i class="fas fa-note-sticky"></i> My Personal
+                        Notes</a>
+                </li>
+
+                <li class="nav-item"
+                    style="margin-top: 2rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1rem;">
+                    <a href="javascript:document.getElementById('logoutForm').submit();" class="nav-link"
+                        style="color: var(--danger);">
+                        <i class="fas fa-right-from-bracket"></i> Logout
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-pill">
+                <div class="user-avatar"
+                    style="width:35px; height:35px; border-radius:50%; background:var(--primary); color:white; display:grid; place-items:center;">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div style="flex-grow:1; font-size:0.8rem;">
+                    <div style="font-weight:700;">{{ request.user.username }}</div>
+                    <div style="color:#64748b; font-size:0.7rem;">{% if request.user.is_superuser %}Admin{% elif
+                        request.user.staff %}Staff{% else %}Student{% endif %}</div>
+                </div>
+                <form action="{% url 'logout' %}" method="post" id="logoutForm" style="display:none;">{% csrf_token %}
+                </form>
+                <a href="javascript:document.getElementById('logoutForm').submit();"
+                    style="color:var(--danger); padding-right:10px;"><i class="fas fa-power-off"></i></a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <form action="{% url 'search_view' %}" method="GET" class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" id="globalSearch" placeholder="Search for staff, students, courses..."
+                        autocomplete="off">
+                    <div id="searchSuggestions" class="glass-card"
+                        style="position:absolute; width:100%; top:110%; display:none; z-index:100;"></div>
+                </form>
+
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="toggleTheme();" title="Toggle Theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <div class="icon-btn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        {% if notifications.count %}<span class="badge">{{ notifications.count }}</span>{% endif %}
+                    </div>
+                    <a href="{% url 'profile_view' %}" class="icon-btn" title="User Profile">
+                        <i class="fas fa-user-gear"></i>
+                    </a>
+                    <a href="javascript:document.getElementById('logoutForm').submit();" class="icon-btn"
+                        style="background: rgba(239, 68, 68, 0.1); color: var(--danger);" title="Logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            {% if messages %}
+            <div style="margin-bottom: 2rem;">
+                {% for message in messages %}
+                <div class="glass-card animate-up msg-card-{{ message.tags }}"
+                    style="margin-bottom:1rem; padding: 1rem;">
+                    <i class="fas {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"
+                        style="margin-right:10px;"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            <style>
+                .msg-card-success {
+                    border-left: 5px solid var(--success);
+                }
+
+                .msg-card-success i {
+                    color: var(--success);
+                }
+
+                .msg-card-error,
+                .msg-card-danger {
+                    border-left: 5px solid var(--danger);
+                }
+
+                .msg-card-error i,
+                .msg-card-danger i {
+                    color: var(--danger);
+                }
+            </style>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <script>
+            function toggleTheme() {
+                const body = document.body;
+                const icon = document.getElementById('themeIcon');
+                if (body.getAttribute('data-theme') === 'dark') {
+                    body.removeAttribute('data-theme');
+                    icon.className = 'fas fa-moon';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    body.setAttribute('data-theme', 'dark');
+                    icon.className = 'fas fa-sun';
+                    localStorage.setItem('theme', 'dark');
+                }
+            }
+
+            // Auto-load theme
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').className = 'fas fa-sun';
+            }
+
+            // Global Search
+            const searchInput = document.getElementById('globalSearch');
+            const suggestions = document.getElementById('searchSuggestions');
+
+            searchInput.addEventListener('input', async (e) => {
+                const val = e.target.value;
+                if (val.length > 2) {
+                    const res = await fetch(`/search/api/?q=${val}`);
+                    const data = await res.json();
+                    if (data.results.length > 0) {
+                        suggestions.innerHTML = data.results.map(r => `
+                        <div style="padding:10px; border-bottom:1px solid rgba(0,0,0,0.05); cursor:pointer;" onclick="location.href='/search/?q=${r.name}'">
+                            <strong>${r.name}</strong> <small style="color:var(--primary)">${r.type}</small>
+                        </div>
+                    `).join('');
+                        suggestions.style.display = 'block';
+                    } else {
+                        suggestions.style.display = 'none';
+                    }
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+        </script>
+        <script src="{% static 'js/main.js' %}"></script>
+        {% block extra_js %}{% endblock %}
+</body>
+
+</html>

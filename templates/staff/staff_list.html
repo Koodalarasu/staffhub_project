@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block header %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="row" style="margin-bottom: 20px; display: flex; justify-content: space-between;">
+    <form method="get" style="display: flex; gap: 10px; width: 300px;">
+        <input type="text" name="q" placeholder="Search staff..." class="form-control" value="{{ request.GET.q }}">
+        <button type="submit" class="btn-primary"><i class="fas fa-search"></i></button>
+    </form>
+    <a href="{% url 'staff_add' %}" class="btn-primary"><i class="fas fa-plus"></i> Add Staff</a>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h3>Staff List</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for staff in staff_members %}
+            <tr>
+                <td>{{ staff.name }}</td>
+                <td>{{ staff.role }}</td>
+                <td>{{ staff.department }}</td>
+                <td>{{ staff.email }}</td>
+                <td>
+                    <span class="{% if staff.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ staff.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'staff_edit' staff.pk %}"
+                        style="color: var(--primary-color); margin-right: 10px;"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'staff_delete' staff.pk %}" style="color: var(--danger);"><i
+                            class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center;">No staff found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

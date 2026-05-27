@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block header %}My Account Settings{% endblock %}
+
+{% block content %}
+<div class="animate-up" style="max-width: 900px; margin: 0 auto;">
+    <div class="glass-card" style="padding: 3rem; position:relative; overflow:hidden;">
+        <!-- Background Pattern -->
+        <div
+            style="position:absolute; top:-50px; right:-50px; width:200px; height:200px; background:var(--primary); filter:blur(100px); opacity:0.1; border-radius:50%;">
+        </div>
+
+        <div style="display:flex; gap:3rem; align-items:start; position:relative;">
+            <div style="text-align:center;">
+                <div
+                    style="width:150px; height:150px; border-radius:24px; background:linear-gradient(135deg, var(--primary), var(--secondary)); color:white; display:grid; place-items:center; font-size:4rem; font-weight:800; box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <button class="glass-card"
+                    style="margin-top:1.5rem; padding:10px 20px; font-size:0.8rem; font-weight:700; color:var(--primary); border:1px solid rgba(99, 102, 241, 0.2); background:transparent; cursor:pointer;">
+                    <i class="fas fa-camera"></i> Change Photo
+                </button>
+            </div>
+
+            <div style="flex-grow:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <h2 style="font-weight:800; font-size:2rem;">{{ request.user.username|title }}</h2>
+                    <span
+                        style="padding:5px 15px; border-radius:20px; background:var(--dark); color:white; font-size:0.7rem; font-weight:800; text-transform:uppercase;">
+                        {% if request.user.is_superuser %}Master Admin{% elif request.user.staff %}Staff Professional{%
+                        else %}Academic Student{% endif %}
+                    </span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-top:2rem;">
+                    <div>
+                        <label
+                            style="display:block; font-size:0.7rem; font-weight:800; color:#94a3b8; margin-bottom:5px;">FULL
+                            NAME</label>
+                        <div style="font-weight:600;">{{ request.user.get_full_name|default:request.user.username }}
+                        </div>
+                    </div>
+                    <div>
+                        <label
+                            style="display:block; font-size:0.7rem; font-weight:800; color:#94a3b8; margin-bottom:5px;">EMAIL
+                            ADDRESS</label>
+                        <div style="font-weight:600;">{{ request.user.email }}</div>
+                    </div>
+                    <div>
+                        <label
+                            style="display:block; font-size:0.7rem; font-weight:800; color:#94a3b8; margin-bottom:5px;">LAST
+                            LOGIN</label>
+                        <div style="font-weight:600; color:#64748b; font-size:0.9rem;">{{
+                            request.user.last_login|date:"M d, Y H:i" }}</div>
+                    </div>
+                    <div>
+                        <label
+                            style="display:block; font-size:0.7rem; font-weight:800; color:#94a3b8; margin-bottom:5px;">MEMBER
+                            SINCE</label>
+                        <div style="font-weight:600; color:#64748b; font-size:0.9rem;">{{
+                            request.user.date_joined|date:"M Y" }}</div>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top:3rem; padding-top:2rem; border-top:1px solid rgba(0,0,0,0.05); display:flex; gap:1rem;">
+                    <button class="glass-card"
+                        style="background:var(--primary); color:white; border:none; padding:12px 30px; font-weight:700; cursor:pointer;">
+                        <i class="fas fa-key"></i> SECURITY SETTINGS
+                    </button>
+                    <button class="glass-card"
+                        style="background:transparent; color:var(--dark); border:1px solid rgba(0,0,0,0.1); padding:12px 30px; font-weight:700; cursor:pointer;">
+                        <i class="fas fa-edit"></i> EDIT PROFILE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Linked Accounts / Sessions -->
+    <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:1.5rem; margin-top:1.5rem;">
+        <div class="glass-card">
+            <h4>Active Sessions</h4>
+            <div style="margin-top:1rem; display:flex; gap:10px; align-items:center;">
+                <i class="fas fa-laptop" style="font-size:1.5rem; color:#94a3b8;"></i>
+                <div style="flex-grow:1;">
+                    <div style="font-weight:700; font-size:0.8rem;">Windows Chrome</div>
+                    <small style="color:var(--success); font-weight:600;">current device</small>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h4>Quick Settings</h4>
+            <div style="margin-top:1rem; display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:0.85rem; font-weight:600;">Email Notifications</div>
+                <div style="width:40px; height:20px; background:var(--primary); border-radius:10px; position:relative;">
+                    <div
+                        style="position:absolute; right:2px; top:2px; width:16px; height:16px; background:white; border-radius:50%;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Profile & Security Section -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-top: 2rem;">
+
+            <!-- Edit Profile -->
+            <div class="glass-card">
+                <h3 style="margin-bottom:1.5rem;"><i class="fas fa-user-edit"></i> Edit Profile</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="update_profile" value="1">
+                    {% for field in p_form %}
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:700; color:#64748b; text-transform:uppercase;">{{
+                            field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<small style="color:red;">{{ field.errors.0 }}</small>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-primary" style="width:100%;">Update Profile</button>
+                </form>
+            </div>
+
+            <!-- Security -->
+            <div class="glass-card">
+                <h3 style="margin-bottom:1.5rem;"><i class="fas fa-lock"></i> Security Settings</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="change_password" value="1">
+                    {% for field in pwd_form %}
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:700; color:#64748b; text-transform:uppercase;">{{
+                            field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<small style="color:red;">{{ field.errors.0 }}</small>{% endif %}
+                        {% if field.help_text %}<small style="color:#94a3b8; display:block; font-size:0.7rem;">{{
+                            field.help_text }}</small>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-primary" style="background:var(--dark); width:100%;">Change
+                        Password</button>
+                </form>
+            </div>
+        </div>
+        {% endblock %}

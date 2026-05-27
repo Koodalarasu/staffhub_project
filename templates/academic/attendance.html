@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block header %}Attendance Portal{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+        <div>
+            <h2 style="font-weight:700;">Presence Tracking</h2>
+            <p style="color:#64748b; font-size:0.9rem;">View and manage attendance records.</p>
+        </div>
+        {% if is_admin or is_staff_role %}
+        <a href="{% url 'mark_attendance' %}" class="glass-card"
+            style="background:var(--success); color:white; border:none; padding:12px 25px; font-weight:700; text-decoration:none;">
+            <i class="fas fa-marker"></i> MARK ATTENDANCE
+        </a>
+        {% endif %}
+    </div>
+
+    <div
+        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2rem; margin-bottom:2.5rem;">
+        <!-- Analytics Card -->
+        <div class="glass-card"
+            style="background:linear-gradient(135deg, var(--primary), var(--secondary)); color:white;">
+            <h4 style="opacity:0.8; font-size:0.8rem; text-transform:uppercase;">Overall Reliability</h4>
+            <div style="font-size:3rem; font-weight:800; margin:10px 0;">{{ attendance_pct }}%</div>
+            <div style="font-size:0.8rem; font-weight:600;"><i class="fas fa-chart-line"></i> Presence Score</div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="glass-card" style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#64748b;">Days Present</span>
+                <span style="font-weight:700; color:var(--success);">{{ present_days }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#64748b;">Sick Leaves</span>
+                <span style="font-weight:700; color:var(--warning);">{{ leave_days }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#64748b;">Unexcused Absences</span>
+                <span style="font-weight:700; color:var(--danger);">{{ absent_days }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="glass-card">
+        <h3 style="margin-bottom:1.5rem;">Personal Attendance History</h3>
+        {% if my_attendance %}
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr
+                    style="text-align:left; color:#94a3b8; font-size:0.8rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                    <th style="padding:15px;">DATE</th>
+                    <th style="padding:15px;">STATUS</th>
+                    <th style="padding:15px;">CHECK-IN</th>
+                    <th style="padding:15px;">CHECK-OUT</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in my_attendance %}
+                <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                    <td style="padding:15px; font-weight:600;">{{ record.date }}</td>
+                    <td style="padding:15px;">
+                        <span class="status-pill status-{{ record.status|lower }}">
+                            {{ record.status|upper }}
+                        </span>
+                    </td>
+                    <td style="padding:15px; color:#64748b;">{{ record.check_in|default:"--" }}</td>
+                    <td style="padding:15px; color:#64748b;">{{ record.check_out|default:"--" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align:center; padding:2rem; color:#94a3b8;">No attendance history found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .status-pill {
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 0.7rem;
+    }
+
+    .status-present {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .status-absent {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+    }
+
+    .status-leave {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+    }
+</style>
+{% endblock %}

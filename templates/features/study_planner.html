@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="text-gradient"><i class="fas fa-book-reader me-2"></i>Study Planner</h2>
+        <a href="{% url 'study_plan_create' %}" class="btn btn-primary glass-btn">
+            <i class="fas fa-plus me-2"></i>Add Schedule
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="table-responsive">
+                    <table class="table table-borderless">
+                        <thead class="border-bottom">
+                            <tr>
+                                <th>Date</th>
+                                <th>Time Slot</th>
+                                <th>Subject</th>
+                                <th>Notes</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for plan in plans %}
+                            <tr class="align-middle border-bottom">
+                                <td class="py-3">
+                                    <div class="fw-bold">{{ plan.study_date|date:"l" }}</div>
+                                    <small class="text-muted">{{ plan.study_date }}</small>
+                                </td>
+                                <td><span class="badge bg-soft-primary">{{ plan.time_slot }}</span></td>
+                                <td class="fw-bold">{{ plan.subject }}</td>
+                                <td><small class="text-secondary">{{ plan.notes|default:"-" }}</small></td>
+                                <td>
+                                    <a href="{% url 'study_plan_delete' plan.pk %}"
+                                        class="btn btn-sm btn-outline-danger rounded-circle"
+                                        onclick="return confirm('Remove from schedule?')">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <p class="text-muted mb-0">No study plans yet. Start planning your academic success!
+                                    </p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .bg-soft-primary {
+        background: rgba(161, 140, 209, 0.1);
+        color: #a18cd1;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+    }
+
+    .glass-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 0.6rem 1.5rem;
+    }
+</style>
+{% endblock %}

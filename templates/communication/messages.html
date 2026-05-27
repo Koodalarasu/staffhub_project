@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block header %}Message Center{% endblock %}
+
+{% block content %}
+<div class="animate-up" style="display:grid; grid-template-columns: 1fr 2fr; gap: 2rem; height: calc(100vh - 180px);">
+    <!-- Sidebar -->
+    <div class="glass-card" style="display:flex; flex-direction:column; padding:0;">
+        <div style="padding:1.5rem; border-bottom:1px solid rgba(0,0,0,0.05);">
+            <button class="glass-card"
+                style="width:100%; background:var(--primary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;"
+                onclick="document.getElementById('msgForm').style.display='block'">
+                <i class="fas fa-edit"></i> COMPOSE NEW
+            </button>
+        </div>
+        <div style="flex-grow:1; overflow-y:auto; padding:1rem;">
+            <h4 style="margin-bottom:1rem; color:#64748b; font-size:0.8rem; text-transform:uppercase;">Recent
+                Conversations</h4>
+            {% for m in msgs %}
+            <div style="padding:1rem; border-radius:12px; background:{% if not m.is_read %}rgba(99, 102, 241, 0.05){% else %}transparent{% endif %}; margin-bottom:0.5rem; cursor:pointer; transition:var(--transition);"
+                onmouseover="this.style.background='rgba(0,0,0,0.02)'"
+                onmouseout="this.style.background='{% if not m.is_read %}rgba(99, 102, 241, 0.05){% else %}transparent{% endif %}'">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="font-weight:700; font-size:0.9rem;">{{ m.sender.username }}</div>
+                    <small style="font-size:0.6rem; color:#94a3b8;">{{ m.created_at|date:"h:i A" }}</small>
+                </div>
+                <div
+                    style="font-size:0.8rem; color:#64748b; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    {{ m.subject }}</div>
+            </div>
+            {% empty %}
+            <p style="text-align:center; color:#94a3b8; font-size:0.8rem; margin-top:2rem;">No messages yet</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Active Chat / Form -->
+    <div style="position:relative;">
+        <!-- Message Container -->
+        <div class="glass-card" style="height:100%; display:grid; place-items:center;">
+            <div id="msgForm" style="width:100%; max-width:500px; display:none;">
+                <h3 style="margin-bottom:1.5rem;">Compose Message</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div style="margin-bottom:1rem;">
+                        <label
+                            style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">RECIPIENT</label>
+                        {{ form.recipient }}
+                    </div>
+                    <div style="margin-bottom:1rem;">
+                        <label
+                            style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">SUBJECT</label>
+                        {{ form.subject }}
+                    </div>
+                    <div style="margin-bottom:1.5rem;">
+                        <label
+                            style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">MESSAGE</label>
+                        {{ form.body }}
+                    </div>
+                    <button type="submit" class="glass-card"
+                        style="width:100%; background:var(--primary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;">
+                        <i class="fas fa-paper-plane"></i> SEND MESSAGE
+                    </button>
+                    <button type="button" onclick="this.parentElement.parentElement.style.display='none'"
+                        style="width:100%; background:transparent; border:none; margin-top:10px; color:#64748b; font-weight:600; cursor:pointer;">Cancel</button>
+                </form>
+            </div>
+            <div id="emptyState" style="text-align:center; color:#94a3b8;">
+                <i class="fas fa-comments fa-4x" style="margin-bottom:1rem; opacity:0.3;"></i>
+                <h4>Select a conversation to read</h4>
+                <p style="font-size:0.8rem;">Or start a new one to communicate with staff and students.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <h1><i class="fas fa-clipboard-check"></i> Performance Self-Review</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">Submit your monthly self-evaluation for admin review.</p>
+
+    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:2rem;">
+
+        <!-- Submission Form -->
+        <div class="glass-card">
+            <h3 style="margin-bottom:1.5rem;">New Submission</h3>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Review Period</label>
+                    {{ form.period }}
+                </div>
+                <div class="form-group">
+                    <label>Key Achievements</label>
+                    {{ form.achievements }}
+                    <small>Highlight your major accomplishments this month.</small>
+                </div>
+                <div class="form-group">
+                    <label>Challenges Faced</label>
+                    {{ form.challenges }}
+                    <small>What obstacles did you encounter?</small>
+                </div>
+                <div class="form-group">
+                    <label>Goals for Next Month</label>
+                    {{ form.goals }}
+                </div>
+                <button type="submit" class="btn-submit">Submit Review</button>
+            </form>
+        </div>
+
+        <!-- History -->
+        <div>
+            <h3 style="margin-bottom:1rem;">Submission History</h3>
+            {% for review in reviews %}
+            <div class="glass-card" style="margin-bottom:1rem; padding:1.5rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <div style="font-weight:800; color:var(--primary);">{{ review.period }}</div>
+                    <small style="color:#64748b;">{{ review.submission_date|date:"M d, Y" }}</small>
+                </div>
+                <div style="font-size:0.9rem;">
+                    <strong>Achievements:</strong>
+                    <p style="color:#475569; margin-bottom:10px;">{{ review.achievements|truncatewords:20 }}</p>
+                </div>
+                {% if review.admin_response %}
+                <div style="background:rgba(16, 185, 129, 0.1); padding:10px; border-radius:8px; margin-top:10px;">
+                    <strong style="color:var(--success); font-size:0.8rem;"><i class="fas fa-comment-dots"></i> Admin
+                        Feedback:</strong>
+                    <p style="font-size:0.9rem; color:var(--dark);">{{ review.admin_response }}</p>
+                </div>
+                {% else %}
+                <div style="margin-top:10px; font-size:0.8rem; color:#f59e0b;">
+                    <i class="fas fa-clock"></i> Pending Review
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="glass-card" style="text-align:center; color:#94a3b8;">
+                <p>No past reviews found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

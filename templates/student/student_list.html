@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block header %}Student Management{% endblock %}
+
+{% block content %}
+<div class="row" style="margin-bottom: 20px; display: flex; justify-content: space-between;">
+    <form method="get" style="display: flex; gap: 10px; width: 300px;">
+        <input type="text" name="q" placeholder="Search students..." class="form-control" value="{{ request.GET.q }}">
+        <button type="submit" class="btn-primary"><i class="fas fa-search"></i></button>
+    </form>
+    <a href="{% url 'student_add' %}" class="btn-primary"><i class="fas fa-plus"></i> Add Student</a>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h3>Student List</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Reg No.</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Year</th>
+                <th>Section</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.register_number }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.course }}</td>
+                <td>{{ student.year }}</td>
+                <td>{{ student.section }}</td>
+                <td>
+                    <span class="{% if student.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ student.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'student_edit' student.pk %}"
+                        style="color: var(--primary-color); margin-right: 10px;" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'student_delete' student.pk %}" style="color: var(--danger); margin-right: 10px;"
+                        title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                    <a href="#" onclick="viewStudentDetails({{ student.pk }}); return false;"
+                        style="color: var(--info);" title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center;">No students found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Student Details Modal -->
+<div id="studentModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div
+        style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%; position: relative;">
+        <button onclick="closeModal()"
+            style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        <h3 style="margin-bottom: 20px;"><i class="fas fa-user-graduate"></i> Student Details</h3>
+        <div id="studentDetails"></div>
+    </div>
+</div>
+
+<script>
+    function viewStudentDetails(studentId) {
+        // Get student data from the table row
+        const row = event.target.closest('tr');
+        const cells = row.querySelectorAll('td');
+
+        const details = `
+        <div style="line-height: 2;">
+            <p><strong>Registration Number:</strong> ${cells[0].textContent}</p>
+            <p><strong>Name:</strong> ${cells[1].textContent}</p>
+            <p><strong>Course:</strong> ${cells[2].textContent}</p>
+            <p><strong>Year:</strong> ${cells[3].textContent}</p>
+            <p><strong>Section:</strong> ${cells[4].textContent}</p>
+            <p><strong>Status:</strong> ${cells[5].textContent}</p>
+        </div>
+    `;
+
+        document.getElementById('studentDetails').innerHTML = details;
+        const modal = document.getElementById('studentModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('studentModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('studentModal')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Search functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.querySelector('input[name="q"]');
+        if (searchInput) {
+            searchInput.addEventListener('input', function (e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('tbody tr');
+
+                rows.forEach(row => {
+                    const regNo = row.querySelector('td:nth-child(1)')?.textContent.toLowerCase() || '';
+                    const name = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
+
+                    if (regNo.includes(searchTerm) || name.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

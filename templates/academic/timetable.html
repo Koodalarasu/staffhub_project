@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+        <div>
+            <h2 style="font-weight:700;">Academic Timetable</h2>
+            <p style="color:#64748b;">Weekly schedule and room assignments.</p>
+        </div>
+        {% if request.user.is_superuser %}
+        <a href="{% url 'timetable_manage' %}" class="btn-primary" style="text-decoration:none;">MANAGE ENTRIES</a>
+        {% endif %}
+    </div>
+
+    <div class="glass-card table-container" style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; min-width:800px;">
+            <thead>
+                <tr style="text-align:left; background:rgba(0,0,0,0.02);">
+                    <th style="padding:15px; border-radius:12px 0 0 12px;">Day</th>
+                    <th style="padding:15px;">Subject</th>
+                    <th style="padding:15px;">Course</th>
+                    <th style="padding:15px;">Instructor</th>
+                    <th style="padding:15px;">Time Slot</th>
+                    <th style="padding:15px; border-radius:0 12px 12px 0;">Room</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in timetable %}
+                <tr style="border-bottom:1px solid rgba(0,0,0,0.03);">
+                    <td style="padding:15px; font-weight:700; color:var(--primary);">{{ t.day }}</td>
+                    <td style="padding:15px; font-weight:600;">{{ t.subject }}</td>
+                    <td style="padding:15px;">{{ t.course.code }}</td>
+                    <td style="padding:15px;">{{ t.staff.name }}</td>
+                    <td style="padding:15px;"><span class="status-badge"
+                            style="background:rgba(99, 102, 241, 0.1); color:var(--primary);">{{ t.start_time|time:"H:i"
+                            }} - {{ t.end_time|time:"H:i" }}</span></td>
+                    <td style="padding:15px;"><strong>{{ t.room_number }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding:30px; text-align:center; color:#94a3b8;">No timetable entries
+                        scheduled.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

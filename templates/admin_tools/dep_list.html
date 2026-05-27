@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block header %}Department Management{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:grid; grid-template-columns: 1fr 2.5fr; gap: 2rem;">
+        <!-- Add Form -->
+        <div class="glass-card">
+            <h3>Add New Department</h3>
+            <form method="POST" style="margin-top: 1.5rem;">
+                {% csrf_token %}
+                <div style="margin-bottom:1.2rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">NAME</label>
+                    {{ form.name }}
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label
+                        style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">DESCRIPTION</label>
+                    {{ form.description }}
+                </div>
+                <button type="submit" class="glass-card"
+                    style="width:100%; background:var(--primary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-plus"></i> CREATE DEPARTMENT
+                </button>
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="glass-card">
+            <h3>Existing Departments</h3>
+            <div style="margin-top: 1.5rem;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr
+                            style="text-align:left; color:#94a3b8; font-size:0.8rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <th style="padding: 10px;">ID</th>
+                            <th style="padding: 10px;">NAME</th>
+                            <th style="padding: 10px;">STAFF COUNT</th>
+                            <th style="padding: 10px;">COURSES</th>
+                            <th style="padding: 10px;">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dep in deps %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.02); transition:var(--transition);"
+                            onmouseover="this.style.background='rgba(0,0,0,0.01)'"
+                            onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight:700;">#{{ dep.id }}</td>
+                            <td style="padding: 15px;">{{ dep.name }}</td>
+                            <td style="padding: 15px;">{{ dep.staff_set.count }}</td>
+                            <td style="padding: 15px;">{{ dep.courses.count }}</td>
+                            <td style="padding: 15px;">
+                                <a href="{% url 'dep_delete' dep.pk %}"
+                                    onclick="return confirm('Delete this department?')" style="color:var(--danger);">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

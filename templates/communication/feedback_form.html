@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up" style="max-width:600px; margin:0 auto;">
+    <h2 style="margin-bottom:1.5rem; text-align:center;">Share Your Feedback</h2>
+    <div class="glass-card">
+        <p style="color:#64748b; margin-bottom:2rem; text-align:center;">Help us improve STAFF HUB. Your feedback is
+            valuable to us.</p>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="margin-bottom:1.5rem;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#64748b; margin-bottom:8px;">{{
+                    field.label|upper }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-submit"
+                style="width:100%; padding:15px; border-radius:15px; font-weight:700;">SUBMIT FEEDBACK</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

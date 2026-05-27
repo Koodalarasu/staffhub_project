@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-gradient"><i class="fas fa-bullhorn me-2"></i>Announcements</h2>
+        {% if user.is_superuser %}
+        <a href="{% url 'announcement_create' %}" class="btn btn-primary glass-btn">
+            <i class="fas fa-plus me-2"></i>Create Announcement
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for announcement in announcements %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card glass-card h-100 animate-up">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-soft-info">{{ announcement.target_role }}</span>
+                        <small class="text-muted">{{ announcement.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ announcement.title }}</h5>
+                    <p class="card-text text-secondary">{{ announcement.message|truncatewords:30 }}</p>
+
+                    {% if user.is_superuser %}
+                    <div class="mt-3 pt-3 border-top d-flex gap-2">
+                        <a href="{% url 'announcement_edit' announcement.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'announcement_delete' announcement.pk %}" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Delete this announcement?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="glass-card p-5">
+                <i class="fas fa-comment-slash fa-3x text-muted mb-3"></i>
+                <p class="lead">No announcements found.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+    }
+
+    .bg-soft-info {
+        background-color: rgba(13, 202, 240, 0.1);
+        color: #0dcaf0;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .glass-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 0.6rem 1.5rem;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .glass-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+    }
+</style>
+{% endblock %}

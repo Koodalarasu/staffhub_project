@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block header %}Leave Management Portal{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:grid; grid-template-columns: 1fr 2.5fr; gap: 2rem;">
+        <!-- Apply form -->
+        <div class="glass-card" style="height:fit-content;">
+            <h3>Apply for Leave</h3>
+            <form method="POST" style="margin-top: 1.5rem;">
+                {% csrf_token %}
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">FROM
+                        DATE</label>
+                    {{ form.from_date }}
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">TO DATE</label>
+                    {{ form.to_date }}
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:5px;">REASON</label>
+                    {{ form.reason }}
+                </div>
+                <button type="submit" class="glass-card"
+                    style="width:100%; background:var(--primary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-paper-plane"></i> SUBMIT REQUEST
+                </button>
+            </form>
+        </div>
+
+        <!-- Status List -->
+        <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h3>Leave Applications</h3>
+                <div style="display:flex; gap:10px;">
+                    <div
+                        style="padding:4px 10px; border-radius:15px; background:rgba(16, 185, 129, 0.1); color:var(--success); font-size:0.7rem; font-weight:700;">
+                        Approved</div>
+                    <div
+                        style="padding:4px 10px; border-radius:15px; background:rgba(245, 158, 11, 0.1); color:var(--warning); font-size:0.7rem; font-weight:700;">
+                        Pending</div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;">
+                {% for leave in leaves %}
+                <div class="glass-card"
+                    style="border-left: 5px solid {% if leave.status == 'Approved' %}var(--success){% elif leave.status == 'Rejected' %}var(--danger){% else %}var(--warning){% endif %}; padding: 1.2rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+                        <div>
+                            <div style="font-weight:800; font-size:0.9rem;">{{ leave.user.username }}</div>
+                            <small style="color:#64748b;">{{ leave.from_date }} to {{ leave.to_date }}</small>
+                        </div>
+                        <span
+                            style="font-size:0.7rem; font-weight:800; color:{% if leave.status == 'Approved' %}var(--success){% elif leave.status == 'Rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+                            {{ leave.status|upper }}
+                        </span>
+                    </div>
+                    <p style="font-size:0.8rem; color:#64748b; line-height:1.4;">{{ leave.reason }}</p>
+
+                    {% if request.user.is_superuser and leave.status == 'Pending' %}
+                    <div style="margin-top:15px; display:flex; gap:10px;">
+                        <a href="{% url 'approve_leave' leave.pk %}" class="glass-card"
+                            style="flex:1; text-align:center; padding:8px; font-size:0.75rem; background:var(--success); color:white; font-weight:700; text-decoration:none;">APPROVE</a>
+                        <a href="{% url 'reject_leave' leave.pk %}" class="glass-card"
+                            style="flex:1; text-align:center; padding:8px; font-size:0.75rem; background:var(--danger); color:white; font-weight:700; text-decoration:none;">REJECT</a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color:#94a3b8; grid-column: 1 / -1; text-align:center; padding:2rem;">No leave requests found.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

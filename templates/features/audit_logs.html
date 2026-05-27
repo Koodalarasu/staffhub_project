@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block header %}Security Audit Logs{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="margin-bottom:2rem; display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+            <h2 style="font-weight:700;">System Traceability</h2>
+            <p style="color:#64748b; font-size:0.9rem;">Track all critical administrative and user actions within the
+                portal.</p>
+        </div>
+        <div class="glass-card" style="padding:10px 20px; font-size:0.8rem; font-weight:700; color:var(--primary);">
+            <i class="fas fa-shield" style="margin-right:8px;"></i> ENCRYPTED LOGS
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding:0; overflow:hidden;">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr
+                    style="text-align:left; color:#94a3b8; font-size:0.75rem; text-transform:uppercase; border-bottom:1px solid rgba(0,0,0,0.05); background:rgba(0,0,0,0.01);">
+                    <th style="padding:18px 25px;">TIMESTAMP</th>
+                    <th style="padding:18px 25px;">USER</th>
+                    <th style="padding:18px 25px;">ACTION</th>
+                    <th style="padding:18px 25px;">DETAILS</th>
+                    <th style="padding:18px 25px;">IP ADDRESS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom:1px solid rgba(0,0,0,0.02); transition:var(--transition); cursor:default;"
+                    onmouseover="this.style.background='rgba(99, 102, 241, 0.03)'"
+                    onmouseout="this.style.background='transparent'">
+                    <td style="padding:18px 25px; font-weight:600; font-size:0.85rem; color:#64748b;">{{
+                        log.timestamp|date:"M d, Y h:i:s A" }}</td>
+                    <td style="padding:18px 25px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div
+                                style="width:28px; height:28px; border-radius:50%; background:var(--primary); color:white; display:grid; place-items:center; font-size:0.7rem; font-weight:800;">
+                                {{ log.performed_by.username|first|upper }}
+                            </div>
+                            <span style="font-weight:700; font-size:0.9rem;">{{ log.performed_by.username }}</span>
+                        </div>
+                    </td>
+                    <td style="padding:18px 25px;">
+                        <span class="action-badge action-{{ log.action_type|lower }}">
+                            {{ log.action_type }}
+                        </span>
+                    </td>
+                    <td
+                        style="padding:18px 25px; font-size:0.85rem; color:#64748b; max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        {{ log.details }}
+                    </td>
+                    <td style="padding:18px 25px; font-family:monospace; font-size:0.85rem; color:#94a3b8;">
+                        {{ log.ip_address }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding:40px; text-align:center; color:#94a3b8;">
+                        <i class="fas fa-folder-open fa-3x" style="display:block; margin-bottom:15px; opacity:0.3;"></i>
+                        No audit logs available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .action-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 800;
+    }
+
+    .action-create {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .action-update {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+    }
+
+    .action-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+    }
+
+    .action-login {
+        background: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+    }
+</style>
+{% endblock %}

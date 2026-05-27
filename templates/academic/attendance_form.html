@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block header %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <small style="color: #888;">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+            <div style="color: red; font-size: 13px;">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-submit">Save Attendance</button>
+            <a href="{% url 'attendance_dashboard' %}"
+                style="padding: 12px 24px; background: #eee; color: #333; text-decoration: none; border-radius: 8px; text-align: center; flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

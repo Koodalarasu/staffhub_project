@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <h1><i class="fas fa-cogs"></i> System Settings</h1>
+    <p style="color:#64748b; margin-bottom: 2rem;">Configure application parameters and manage system operations.</p>
+
+    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:2rem;">
+
+        <!-- Settings List -->
+        <div class="glass-card">
+            <h3 style="margin-bottom:1.5rem;">Configuration Parameters</h3>
+            <table style="width:100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="text-align:left; border-bottom:1px solid rgba(0,0,0,0.1);">
+                        <th style="padding:1rem;">Key</th>
+                        <th style="padding:1rem;">Value</th>
+                        <th style="padding:1rem;">Description</th>
+                        <th style="padding:1rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in settings %}
+                    <tr style="border-bottom:1px solid rgba(0,0,0,0.05);">
+                        <td style="padding:1rem;"><strong>{{ s.key }}</strong></td>
+                        <td style="padding:1rem;">{{ s.value }}</td>
+                        <td style="padding:1rem; font-size:0.9rem; color:#64748b;">{{ s.description }}</td>
+                        <td style="padding:1rem;">
+                            <button onclick="editSetting('{{ s.key }}', '{{ s.value }}', '{{ s.description }}')"
+                                style="border:none; background:none; color:var(--primary); cursor:pointer;">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:2rem; color:#94a3b8;">No custom settings
+                            defined yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top:2rem; padding-top:2rem; border-top:1px solid rgba(0,0,0,0.1);">
+                <h4>Add / Edit Setting</h4>
+                <form method="POST"
+                    style="margin-top:1rem; display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:10px;">
+                    {% csrf_token %}
+                    <input type="text" name="key" id="inputKey" placeholder="Key (e.g. ACADEMIC_YEAR)" required
+                        class="form-control">
+                    <input type="text" name="value" id="inputValue" placeholder="Value" required class="form-control">
+                    <input type="text" name="description" id="inputDesc" placeholder="Description" class="form-control">
+                    <button type="submit" class="btn-primary" style="height:100%; border-radius:12px;">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Operations -->
+        <div style="display:flex; flex-direction:column; gap:1.5rem;">
+            <div class="glass-card">
+                <h3><i class="fas fa-database"></i> Database Operations</h3>
+                <p style="font-size:0.9rem; color:#64748b; margin:1rem 0;">Perform maintenance tasks on the system
+                    database.</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="backup_db" value="1">
+                    <button type="submit" class="btn-primary"
+                        style="width:100%; text-align:center; background:var(--secondary);">
+                        <i class="fas fa-download"></i> Backup Database
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h3><i class="fas fa-shield-alt"></i> Security Logs</h3>
+                <p style="font-size:0.9rem; color:#64748b; margin:1rem 0;">View recent security events.</p>
+                <a href="{% url 'audit_log_list' %}" class="btn-primary"
+                    style="display:block; text-align:center; width:100%; text-decoration:none;">View Audit Logs</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editSetting(key, value, desc) {
+        document.getElementById('inputKey').value = key;
+        document.getElementById('inputValue').value = value;
+        document.getElementById('inputDesc').value = desc;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+{% endblock %}

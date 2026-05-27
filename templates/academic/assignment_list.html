@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block header %}Assignments Management{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+        <div>
+            <h2 style="font-weight:700;">Ongoing Assignments</h2>
+            <p style="color:#64748b; font-size:0.9rem;">Manage tasks, materials, and track submissions.</p>
+        </div>
+        <button class="glass-card"
+            style="background:var(--primary); color:white; border:none; padding:12px 25px; font-weight:700; cursor:pointer;"
+            onclick="document.getElementById('createModal').style.display='flex'">
+            <i class="fas fa-plus"></i> NEW ASSIGNMENT
+        </button>
+    </div>
+
+    <!-- Grid -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        {% for a in assignments %}
+        <div class="glass-card"
+            style="border-top: 5px solid var(--primary); display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <div style="font-weight:800; font-size:1.1rem;">{{ a.title }}</div>
+                <div
+                    style="padding:4px 8px; background:rgba(99, 102, 241, 0.1); color:var(--primary); font-size:0.7rem; border-radius:8px; font-weight:700;">
+                    {{ a.course.code }}</div>
+            </div>
+            <p style="font-size:0.85rem; color:#64748b; min-height:40px;">{{ a.description|truncatechars:100 }}</p>
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.02); padding:10px; border-radius:12px;">
+                <div style="font-size:0.8rem; font-weight:600;"><i class="fas fa-users" style="margin-right:5px;"></i>
+                    SUBMISSIONS: <span style="color:var(--primary)">{{ a.assignmentsubmission_set.count }}</span></div>
+                <div style="font-size:0.75rem; color:#ef4444; font-weight:700;"><i class="fas fa-clock"></i> {{
+                    a.due_date|date:"M d, h:i A" }}</div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+                <a href="{% url 'assignment_submissions' a.pk %}" class="glass-card"
+                    style="flex:1; text-align:center; padding:10px; font-size:0.8rem; font-weight:700; background:rgba(99, 102, 241, 0.05); color:var(--primary); text-decoration:none;">VIEW
+                    SUBMISSIONS</a>
+                <a href="{% url 'assignment_delete' a.pk %}" onclick="return confirm('Delete this assignment?')"
+                    style="padding:10px; font-size:0.8rem; color:var(--danger); text-decoration:none;"><i
+                        class="fas fa-trash"></i></a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No assignments created yet.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Simple Modal Simulation -->
+    <div id="createModal"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; display:none; place-items:center; backdrop-filter:blur(5px);">
+        <div class="glass-card" style="width:100%; max-width:500px; padding:2rem; background:var(--light);">
+            <h3 style="margin-bottom:1.5rem;">Create Assignment</h3>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">COURSE</label>
+                    {{ form.course }}
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">TITLE</label>
+                    {{ form.title }}
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">DUE DATE</label>
+                    {{ form.due_date }}
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">ATTACH
+                        MATERIAL</label>
+                    {{ form.file }}
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label
+                        style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:5px;">DESCRIPTION</label>
+                    {{ form.description }}
+                </div>
+                <button type="submit" class="glass-card"
+                    style="width:100%; background:var(--primary); color:white; border:none; padding:12px; font-weight:700; cursor:pointer;">POST
+                    ASSIGNMENT</button>
+                <button type="button" onclick="document.getElementById('createModal').style.display='none'"
+                    style="width:100%; background:transparent; border:none; margin-top:10px; color:#64748b; cursor:pointer;">Cancel</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

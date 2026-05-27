@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="max-width:600px; margin:0 auto;">
+        <h2 style="margin-bottom:1.5rem;">Grade Submission</h2>
+        <div class="glass-card" style="margin-bottom:2rem;">
+            <div style="font-weight:700; font-size:1.1rem; margin-bottom:5px;">{{ submission.student.name }}</div>
+            <p style="color:#64748b; font-size:0.9rem; margin-bottom:15px;">Assignment: {{ submission.assignment.title
+                }}</p>
+            <a href="{{ submission.file.url }}" target="_blank" class="btn-primary"
+                style="background:rgba(99, 102, 241, 0.1); color:var(--primary); text-decoration:none; display:inline-block; margin-bottom:10px;">
+                <i class="fas fa-file-pdf"></i> Review Submitted Work
+            </a>
+        </div>
+
+        <div class="glass-card">
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group" style="margin-bottom:1.5rem;">
+                    <label
+                        style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:8px; color:#64748b;">{{
+                        field.label|upper }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div style="color:var(--danger); font-size:0.8rem; margin-top:5px;">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn-submit"
+                    style="width:100%; padding:15px; border-radius:15px; font-weight:700;">SAVE GRADE</button>
+                <a href="{% url 'assignment_submissions' submission.assignment.pk %}"
+                    style="display:block; text-align:center; margin-top:15px; color:#64748b; text-decoration:none;">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

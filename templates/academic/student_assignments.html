@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block header %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="margin-bottom:2rem;">
+        <h2 style="font-weight:700;">Curriculum Tasks</h2>
+        <p style="color:#64748b; font-size:0.9rem;">Submit your work before the deadline to maintain good grades.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap:1.5rem;">
+        {% for a in assignments %}
+        <div class="glass-card"
+            style="border-left: 6px solid var(--secondary); display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <div>
+                    <div style="font-weight:800; font-size:1.1rem; color:var(--dark);">{{ a.title }}</div>
+                    <small style="color:var(--primary); font-weight:600;">{{ a.course.name }}</small>
+                </div>
+                <div style="font-size:0.7rem; font-weight:800; color:var(--danger); text-transform:uppercase;">
+                    <i class="fas fa-clock"></i> {{ a.due_date|timeuntil }} left
+                </div>
+            </div>
+
+            <p style="font-size:0.85rem; color:#64748b;">{{ a.description|truncatechars:120 }}</p>
+
+            <div
+                style="margin-top:auto; padding-top:10px; border-top:1px solid rgba(0,0,0,0.05); display:flex; justify-content:space-between; align-items:center;">
+                {% with sub=a.assignmentsubmission_set.first %}
+                {% if sub %}
+                <div style="color:var(--success); font-weight:700; font-size:0.8rem;">
+                    <i class="fas fa-check-circle"></i> SUBMITTED
+                </div>
+                {% else %}
+                <a href="{% url 'submit_assignment' a.id %}" class="glass-card"
+                    style="background:var(--secondary); color:white; border:none; padding:8px 15px; font-weight:700; font-size:0.8rem; text-decoration:none;">SUBMIT
+                    WORK</a>
+                {% endif %}
+                {% endwith %}
+                <a href="{% if a.file %}{{ a.file.url }}{% else %}#{% endif %}"
+                    style="font-size:0.8rem; color:#64748b; font-weight:600; text-decoration:none;"><i
+                        class="fas fa-download"></i> Resources</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No assignments found for your course.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

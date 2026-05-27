@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Sign Up - Staff Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-body">
+    <div class="login-card">
+        <div class="login-brand">STAFF HUB</div>
+        <h4 style="margin-bottom: 20px; color: var(--text-light);">Student Registration</h4>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div style="color: red; margin-bottom: 15px; font-size: 14px;">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="text-align: left;">
+                <label style="font-size: 13px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: red; font-size: 12px;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-submit">Sign Up</button>
+        </form>
+
+        <div style="margin-top: 20px; font-size: 14px;">
+            Already have an account? <a href="{% url 'login' %}"
+                style="color: var(--primary-color); text-decoration: none;">Login</a>
+        </div>
+    </div>
+</body>
+
+</html>

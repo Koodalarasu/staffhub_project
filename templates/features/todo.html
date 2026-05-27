@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="text-gradient mb-4 text-center"><i class="fas fa-list-check me-2"></i>My To-Do List</h2>
+
+            <div class="card glass-card mb-4 p-4">
+                <form id="todo-form" class="row g-2">
+                    {% csrf_token %}
+                    <div class="col-md-5">
+                        <input type="text" id="todo-title" class="form-control" placeholder="What needs to be done?"
+                            required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" id="todo-date" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="todo-priority" class="form-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 glass-btn">Add</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="todo-list" class="row g-3">
+                {% for todo in todos %}
+                <div class="col-12" id="todo-{{ todo.id }}">
+                    <div class="card todo-item glass-card {% if todo.is_completed %}completed{% endif %}">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="form-check me-3">
+                                    <input class="form-check-input todo-toggle" type="checkbox" data-id="{{ todo.id }}"
+                                        {% if todo.is_completed %}checked{% endif %}>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 todo-text">{{ todo.title }}</h6>
+                                    <small class="text-muted">Due: {{ todo.due_date }} | <span
+                                            class="priority-{{ todo.priority|lower }}">{{ todo.priority
+                                            }}</span></small>
+                                </div>
+                            </div>
+                            <button class="btn btn-link text-danger todo-delete" data-id="{{ todo.id }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 15px;
+    }
+
+    .todo-item {
+        transition: all 0.3s ease;
+    }
+
+    .todo-item.completed {
+        opacity: 0.6;
+    }
+
+    .todo-item.completed .todo-text {
+        text-decoration: line-through;
+    }
+
+    .priority-low {
+        color: #28a745;
+    }
+
+    .priority-medium {
+        color: #ffc107;
+    }
+
+    .priority-high {
+        color: #dc3545;
+    }
+
+    .glass-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        border-radius: 10px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const todoForm = document.getElementById('todo-form');
+        const todoList = document.getElementById('todo-list');
+
+        todoForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const title = document.getElementById('todo-title').value;
+            const date = document.getElementById('todo-date').value;
+            const priority = document.getElementById('todo-priority').value;
+            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('due_date', date);
+            formData.append('priority', priority);
+            formData.append('csrfmiddlewaretoken', csrf);
+
+            fetch("{% url 'todo_add' %}", {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload(); // Simple reload for simplicity, or append item
+                    }
+                });
+        });
+
+        todoList.addEventListener('click', function (e) {
+            if (e.target.classList.contains('todo-toggle')) {
+                const id = e.target.dataset.id;
+                fetch(`/todo/toggle/${id}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            const item = document.getElementById(`todo-${id}`).querySelector('.todo-item');
+                            if (data.is_completed) item.classList.add('completed');
+                            else item.classList.remove('completed');
+                        }
+                    });
+            }
+
+            if (e.target.closest('.todo-delete')) {
+                const id = e.target.closest('.todo-delete').dataset.id;
+                if (confirm('Delete this task?')) {
+                    fetch(`/todo/delete/${id}/`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                document.getElementById(`todo-${id}`).remove();
+                            }
+                        });
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

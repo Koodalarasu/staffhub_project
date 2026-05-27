@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        body {
+            font-family: 'Helvetica', sans-serif;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #4facfe;
+            margin: 0;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            border-left: 5px solid #4facfe;
+            padding-left: 10px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0px;
+            text-align: center;
+            font-size: 10px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>STAFF HUB</h1>
+        <p>Attendance Report ({{ start_date }} to {{ end_date }})</p>
+    </div>
+
+    <div class="section">
+        <h2>Staff Attendance</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Staff Name</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in staff_attendance %}
+                <tr>
+                    <td>{{ att.date }}</td>
+                    <td>{{ att.staff.name }}</td>
+                    <td>{{ att.check_in|default:"-" }}</td>
+                    <td>{{ att.check_out|default:"-" }}</td>
+                    <td>{{ att.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Student Attendance</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student Name</th>
+                    <th>Reg No</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in student_attendance %}
+                <tr>
+                    <td>{{ att.date }}</td>
+                    <td>{{ att.student.name }}</td>
+                    <td>{{ att.student.register_number }}</td>
+                    <td>{{ att.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Generated on {{ today }} | Confidential | Staff Hub Management System
+    </div>
+</body>
+
+</html>

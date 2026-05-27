@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-up">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+        <div>
+            <h2 style="font-weight:700;">Submissions: {{ assignment.title }}</h2>
+            <p style="color:#64748b;">Total Submissions: {{ submissions.count }}</p>
+        </div>
+        <a href="{% url 'assignment_manage' %}" class="glass-card"
+            style="text-decoration:none; padding:10px 20px; font-weight:600; color:var(--primary);">BACK TO LIST</a>
+    </div>
+
+    <div class="glass-card table-container">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="text-align:left; border-bottom:1px solid rgba(0,0,0,0.05);">
+                    <th style="padding:15px;">Student</th>
+                    <th style="padding:15px;">Submitted At</th>
+                    <th style="padding:15px;">File</th>
+                    <th style="padding:15px;">Marks</th>
+                    <th style="padding:15px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in submissions %}
+                <tr style="border-bottom:1px solid rgba(0,0,0,0.02);">
+                    <td style="padding:15px;">
+                        <div style="font-weight:700;">{{ s.student.name }}</div>
+                        <small style="color:#64748b;">{{ s.student.register_number }}</small>
+                    </td>
+                    <td style="padding:15px;">{{ s.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td style="padding:15px;">
+                        <a href="{{ s.file.url }}" target="_blank" style="color:var(--primary); text-decoration:none;">
+                            <i class="fas fa-file-download"></i> Download
+                        </a>
+                    </td>
+                    <td style="padding:15px;">
+                        {% if s.marks_obtained %}
+                        <span class="status-badge status-active">{{ s.marks_obtained }}</span>
+                        {% else %}
+                        <span style="color:#94a3b8;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:15px;">
+                        <a href="{% url 'grade_submission' s.pk %}" class="btn-primary"
+                            style="padding:5px 15px; font-size:0.8rem; text-decoration:none;">
+                            GRADE
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding:30px; text-align:center; color:#94a3b8;">No submissions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
